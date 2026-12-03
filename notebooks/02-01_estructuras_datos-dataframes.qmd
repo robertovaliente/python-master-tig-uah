@@ -1,0 +1,989 @@
+---
+title: "2.2. Trabajando con DataFrames"
+author: "Roberto Valiente ([roberto.valiente@uah.es](mailto:roberto.valiente@uah.es))"
+format:
+  html:
+    toc: true
+    toc-location: right
+    toc-depth: 3
+    number-sections: true
+    code-tools: false
+    title-block-banner: true
+    title-block-banner-color: "#ffffff"
+editor: visual
+jupyter: python3
+---
+
++-----------------------------------------------------------+-----------------------------:+
+| **Fundamentos de Programación TIG**<br>                   | ![](images/UAH-cabecera.png) |
+| Máster en Tecnologías de la Información Geográfica (TIG)\ |                              |
+| Universidad de Alcalá                                     |                              |
++-----------------------------------------------------------+------------------------------+
+
+------------------------------------------------------------------------
+
+<br> <br>
+
+Tras aprender cómo manejar tipos de datos y contenedores en Python, es el turno de empezar a utilizar estructuras de datos algo más complejas: los `DataFrames`. Seguramente ya tienes experiencia trabajando con ellos en el bloque de programación en R de la asignatura. Los conceptos fundamentales son muy similares en ambos lenguajes, aunque Python presenta algunas particularidades tanto en la sintaxis como en la forma de gestionar los distintos tipos de datos y contenedores, tal y como hemos visto en el apartado 2.1. En esta sección 2.2 repasaremos qué es un DataFrame, cómo se crea y se estructura, qué tipos de datos puede contener y algunas de las principales operaciones que pueden realizarse con él. También haremos una introducción a la librería `pandas`, que constituye la herramienta fundamental para el trabajo con DataFrames en Python.
+
+Al igual que en los apuntes anteriores, te animo a que escribas y ejecutes por tu cuenta los bloques de código que se muestran aquí mientras lees el contenido. Puedes utilizar la IDE de Spyder. Para ello, usa el **Editor** si quieres guardar tus scripts para el futuro, o la **Consola** ("Terminal") si solo quieres hacer pruebas rápidas.
+
+<br>
+
+## ¿Qué es un DataFrame?
+
+Un DataFrame es una colección de objetos organizados siguiendo una estructura tabular. A modo de ejemplo, podemos pensar en ellos como una hoja de Microsoft Excel. Una estrucutra tabular se refiere a que la información se organiza en forma de filas y columnas. 
+
+![Ejemplo de un DataFrame.](images/fig_02_011.png){#fig-02_001 fig-cap="Ejemplo de un DataFrame." fig-align="center" width="50%"} <br>
+
+Cada fila representa una entidad de información a la cual se le atribuyen una serie de atributos que son almacenados en columnas. Los atributos pueden representar diferentes cuestiones, nombres propios de ciudades o regiones, coordenadas, números enteros o decimales expresando una magnitud de cantidad... Y como tal, los DataFrames pueden mezclar columnas con diferentes tipos de datos (`int`, `float`, `string`, etc.) cada una de ellas. En principio, cada columna está pensada para contener sólamente un único tipo de dato. En la figura anterior se represa un ejemplo de DataFrame en el que cada fila representa un condado distinto de Estados Unidos, con sus atributos almacenados en las columnas. La columna "1"Index" representa el índice, un ID único que sirve para identificar cada entrada (fila) en el DataFrame. Las columnas "Country", "State", "County" y "Population" contienen información sobre el país, el estado, el nombre oficial y la población de cada condado. Así, cada columna representa un tipo de dato distinto: las columnas "Country", "State" y "County" albergan datos tipo `str` y la columna "Population" recoge datos tipo `int`.
+
+<br>
+
+## La librería Pandas
+
+Para trabajar con `DataFrames` en Pyhon debemos instalar la librería `pandas`. Esto podemos hacerlo desde la consola/terminal de IPython de Spyder. Al igual que hacemos con R, solo es necesario instalar los paquetes una vez. Por eso te recomiendo que lo hagas desde la terminal y no desde el Editor. Escribe el siguiente comando en la terminal para instalar `pandas` en tu entorno de Python.
+
+```{python}
+#| eval: false
+%pip install pandas
+```
+
+<br>
+
+El comando `%pip` instala el paquete en el entorno de Python asociado al kernel de la consola IPython.
+
+Una vez instalado `pandas`, podemos comprobar importarlo a nuestra sesion de trabajo utilizando `import` (al igual que haciamos con los paquetes `os`y `math`) y ver su versión usando `__version__`. Observa el siguiente fragmento de código.
+
+```{python}
+import pandas as pd
+
+print(pd.__version__)
+```
+
+<br>
+
+En el código anterior, hemos importado `pandas` y le hemos dado un "mote" como `pd`. Esto significa que cada vez que llamemos a alguna función de pandas debemos llamar a `pandas` como `pd`. Y si, tal y como estarás pensando, esto lo haremos escribiendo sintaxis de forma "notación en punto". De hecho, en el código anterior, la línea `print(pd.__version__)` llama a un atributo `__version__` que existe en el módulo de `pandas` y que alberga información del número de versión de pandas que nos hemos descargado. En este caso, `__version__` no es ni un método ni una función, sino un atributo que almacena sólo un dato numérico. Este es un ejemplo de que la notación en punto también sirve para llamar a otras cosas que hay dentro de un paquete o módulo.
+
+Lo de ponerle "motes" a los paquetes es opcional. Aunque es cierto que el mote `pd` es convencional para `pandas`(es decir, tiene un uso extendido en la comunidad) y siempre es más práctico escribir `pd` que `pandas` todo el rato que queramos llamar a una función de la libreria. No obstante, sin incluir el "mote", el código también funcionaría.
+
+```{python}
+import pandas
+
+print(pandas.__version__)
+```
+
+<br>
+
+Si queremos ver una lista con todas las clases, funciones y atributos listados en `pandas`, basta con llamar a la función `dir()`.
+
+```{python}
+import pandas as pd
+
+dir(pd)
+```
+
+<br>
+
+La fundión `help()` es el homólogo a `??` en R y nos ofrece ayuda sobre un objeto concreto.
+
+```{python}
+#| eval: false
+help(pd.DataFrame)
+```
+
+<br>
+
+## Creando DataFrames
+
+En Python, tenemos tres formas diferentes de crear un DataFrame: 1) desde cero, 2) a partir de listas y 3) a partir de diccionarios (la forma más común). Veamos a continuación un ejemplo de código para cada una de ellas.
+
+**1) Creando un DataFrame desde cero**:
+
+```{python}
+# 1) Desde cero:
+
+df = pd.DataFrame({
+    'Nombre': ['Ana', 'Luis', 'Marta'], # Cada lista es una columna
+    'Edad': [23, 30, 28],
+    'Ciudad': ['Madrid', 'Barcelona', 'Valencia']
+})
+
+print(df)
+```
+
+<br> 
+
+Observa como al crear el objeto `df` aparece en el explorador de variables de Spyder como tipo `DataFrame`. También podemos usar el función `type()` para averiguarlo.
+
+```{python}
+type(df)
+```
+
+<br>
+
+Observa como el resultado de `type()`es `class "pandas.DataFrame"`. EEsto significa que `df` es un objeto (una instancia) de la clase `DataFrame`, definida en la biblioteca `pandas`. Del tema 1 (1.1.) recordarás que una clase es una "plantilla para crear objetos", al igual que una "persona" era una "cosa", un molde para crear a los objetos Luis, Ana, Fran y Sofia, que eran instancias concretas de esa clase. De la misma manera, DataFrame es una clase que define cómo son y cómo funcionan los objetos de tipo DataFrame que podemos crear y utilizar en pandas.
+
+Veamos ahora otras formas de crear `DataFrames` en Python.
+
+
+**2) Creando un DataFrame a partir de listas**:
+
+```{python}
+# Supongamos que ya tienes estas listas
+nombres = ['Ana', 'Luis', 'Marta']
+edades = [23, 30, 28]
+ciudades = ['Madrid', 'Barcelona', 'Valencia']
+
+# Crear el DataFrame “pegando” las listas
+df = pd.DataFrame({
+    'Nombre': nombres,
+    'Edad': edades,
+    'Ciudad': ciudades
+})
+
+print(df)
+```
+
+<br>
+
+**3) Creando un DataFrame a partir de diccionarios**:
+
+```{python}
+datos = {
+    'Nombre': ['Ana', 'Luis', 'Marta'],
+    'Edad': [23, 30, 28],
+    'Ciudad': ['Madrid', 'Barcelona', 'Valencia']
+}
+
+# Crear DataFrame
+df = pd.DataFrame(datos)
+print(df)
+```
+
+<br>
+
+Realmente los ejemplos anteriores 2) y 3) son muy similares. En el ejemplo 2) partimos de listas ya creadas (`edades`, `nombres` y `ciudades`) para pasarle el comando `DataFrame` a pandas y crear un objeto DataFrame "pegando" esas listas como si fueran columnas. En el ejemplo 3) se parte de un diccionario en el que cada conjunto de `claves` y `valores` constituyen el nombre y los valores de cada columna (en formato lista `[]`), respectivamente, que se "pegarán" después de pasarles el comando `DataFrame`. También es cierto que, si te fijas bien, en el ejemplo 1) la forma de crear el DataFrame es precisamente pasando un diccionario dentro del comando `DataFrame` de `pandas`. Por lo que en realidad, las 3 sintaxis son muy parecidas. 
+
+Podemos pasar el comando `dtypes` al objeto DataFrame utilizando notación en punto para comprobar el tipo de datos que constituye el DataFrame:
+
+```{python}
+df.dtypes
+```
+<br> 
+
+Así vemos que las columnas "Nombre" y "Ciudad" son de tipo `string`. Los métodos de Python específicos para strings como `.count()`, `.split()`, etc., continúan funcionando también para este tipo de objetos.
+
+
+::: callout-warning
+**Tipos de datos por columna en DataFrames**
+
+Aunque antes hemos dicho que cada columna de un `DataFrame` de Python está pensada para contener un único tipo de dato (por ejemplo, int, float, string, etc.), también es técnicamente posible mezclar tipos distintos de datos en una columna. Cuando haces eso, `pandas` convierte automáticamente el tipo de la columna en un `object`. Veamos un ejemplo:
+
+```{python}
+df["Mascota"] = [1, "Ninguna", 2]
+print(df)
+print(df.dtypes)
+```
+
+<br>
+
+El código anterior acaba de añadir una nueva columna "Mascota" a nuestro anterior DataFrame `df` (observa como con sólo pasar el nuevo nombre la columna entre corchetes `[]` pegado al nombre del DataFrame y asignarlo (=) a una lista, ya se añade una nueva columna). Esta nueva columna "Mascota" se crea como tipo `Object`.
+
+Como verás, esto funciona, pero pierdes eficiencia, ya que no puedes aplicar operaciones numéricas directamente sobre las columnas. Por ejemplo, tampoco podemos sumar el número total de mascotas que tienen todas las personas del DataFrame, ya que se producirá un *TypeError*:
+
+```{python}
+#| eval: false
+sum(df["Mascota"]) 
+# Sum() también puede utilizarse para sumar elementos dentro de una columna. Observa el uso de los corchetes para llamar a la columna dentro de `df`.
+```
+
+:::
+
+<br>
+
+### Cargar/Exportar un DataFrame
+
+En muchas ocasiones, trabajamos con datos tabulares descargados o compartidos por terceras personas que no son creados directamente por nosotros. En esas ocasiones, `pandas` ofrece una serie de comandos para importar esos datos como DataFrames y trabajarlos en Python. Observa algunos ejemplos en el siguiente código:
+
+```{python}
+#| eval: false
+# Imporatar datos en Python según formato
+
+# CSV
+df_csv = pd.read_csv("archivo.csv")
+
+# Excel (requiere instalar la librería openpyxl - no integrada por defecto en pandas)
+df_excel = pd.read_excel("archivo.xlsx")
+
+# TXT
+df_txt = pd.read_csv("archivo.csv", sep ="\t") # Un txt es un csv con un separador diferente a coma (,), normalmente una tabulación ("\t").
+# A veces la separación puede ser un punto y coma (;).
+
+# JSON
+df_json = pd.read_json("archivo.json")
+```
+
+<br>
+
+Fíjate como importar archivos solo consiste en pasar funciones `.read_csv()`, `.read_excel()` o `.read_json()` según corresponda. Ten en cuenta que `df_*` es el nombre del DataFrame y dentro del paréntesis (`archivo.csv`) debes indicar el nombre del archivo a importar con su extensión (CSV en ese caso) incluyendo la ruta donde se encuentra el mismo en tu ordenador. Recuerda que puedes utilizar los comandos `.getcwd()` y `.chdir()` para consultar y cambiar tu directorio de trabajo.
+
+La sintaxis en Python y `pandas` para exportar y guardar un archivo DataFrame despues de trabajarlo es muy similar, utilizando los comandos `.to_csv()`, `to_excel()`, o `to_json()` según corresponda.
+
+```{python}
+#| eval: false
+# Exportar datos en Python según formato
+
+# CSV
+df_csv = pd.to_csv("archivo.csv")
+
+# Excel (requiere instalar la librería openpyxl - no integrada por defecto en pandas)
+df_excel = pd.to_excel("archivo.xlsx")
+
+# TXT
+df_txt = pd.rto_csv("archivo.csv", sep ="\t") # Recuerda que un txt es un csv con un separador diferente a coma (,).
+
+# JSON
+df_json = pd.to_json("archivo.json")
+```
+
+<br>
+
+Ten en cuenta que dentro de cada funcion `to_*()` podemos pasar diferentes argumentos como `sep`, que sirve para indicar el caracter utilizado para diferenciar las columnas de un objeto tabular. Otro de los argumentos más utilizados es `index` que admite valores True o False y que sirve para indicar si queremos o no exportar también el índice de cada fila como primera columna del DataFrame.
+
+Además de los comandos presentados en los ejemplos, Python y `pandas` permiter importar y exportar otros tipos de archivos diferentes, como HTML, SQL o pickle. En la siguiente imagen se muestran comandos para importar o exportar otro tipo de archivos:
+
+![Comandos para importar y exportar DataFrames con `pandas` y Python.](images/fig_02_012.png){#fig-02_012 fig-cap="Comandos para importar y exportar DataFrames con `pandas` y Python." fig-align="center" width="50%"} <br>
+
+::: callout-tip
+**El formato Pickle (.pkl)**
+
+`Pickle` es un formato de serialización propio de Python que permite guardar objetos de Python en un archivo para recuperarlos más tarde exactamente como eran. 
+
+Entre sus ventajas, `pickle` es un formato muy ágil que permite guardar y cargar datos de forma muy rápida y conservando exactamente los tipos de datos definidos en la base de datos. Seguramente te habrá pasado alguna vez que al cargar un excel en R, Python o incluso QGIS, hay veces que las columnas con datos numéricos (por ejemplo números enteros) las reconoce como strings. Este problema con `pickle` no pasaría. 
+
+No obstante, usar `pickle` también tiene sus inconvenientes. Es un formato que no es legible por los humanos y tampoco puede abrirse fácilmente con Excel u otros editores de texto o datos tabulares. Está pensado solo para Python, por lo que sólo podrás inspeccionar este tipo de archivos usando Python. Otros lenguajes tampoco suelen poder leerlo.
+
+:::
+
+<br>
+
+En ocasiones, trabajamos con bases de datos de ejemplo incluidas en algunas bibliotecas. Esto resulta especialmente útil cuando estamos desarrollando una nueva herramienta, aplicación o programa y necesitamos datos de muestra para probar nuestro código. También nos permite practicar y familiarizarnos con nuevas funciones y paquetes.
+
+En estos casos, para cargar conjuntos de datos de ejemplo proporcionados por determinadas bibliotecas, tendremos que utilizar funciones específicas, que pueden ser diferentes de las funciones `read_*` que hemos visto anteriormente. El nombre y la sintaxis de estas funciones dependerá de cada biblioteca.
+
+A continuación, mostramos un ejemplo de cómo cargar el conjunto de datos (*dataset*) `penguins`, incluido en la biblioteca Seaborn.
+
+```{python}
+import seaborn as sns
+
+penguins = sns.load_dataset('penguins')
+```
+
+<br>
+
+Observa como antes debemos importar la librería. Recuerda que para instalar paquetes en Python usamos el comando `%pip install` seguido del nombre del paquete.
+
+
+## Explorar un DataFrame
+
+Una vez cargados o construidos los DataFrames, una de las primeras tareas antes de analizar o transformar un conjunto de datos es explorar su contenido y calidad. Esto permite conocer cuántas filas y columnas tiene el DataFrame, qué tipos de datos contiene, si existen valores faltantes y cómo están distribuidos.
+
+Hay algunos comandos que nos permiten hacer una primera inspección general de un DataFrame. A continuación, vamos a practicar la inspección del DataFrame `penguins` que acabos de importar. Empezaremos con `head()`, `tail()` y `shape` para obtener la previsualización de las primeras y las últimas filas y las dimensiones del DataFrame, respectivamente.
+
+```{python}
+penguins.head()
+```
+
+<br>
+
+```{python}
+penguins.tail()
+```
+
+<br>
+
+Los comandos `head()`y `tail`()` ya nos indican que el DataFrame tiene 7 columnas, y sólo muestra 5 filas empezando por el principio o por el final.
+
+```{python}
+penguins.shape
+```
+
+<br>
+
+Con `shape` podemos ver el número total de filas (n=344) y columnas (n=7) del DataFrame. Esto es lo que llamamos las dimensiones.
+
+Fíjate que ni `head()`ni `tail()` nos muestran todas las columnas. Tan solo muestran las dos primeras y las dos últimas. Para ver el nombre de todas las columnas podemos utilizar el comando `columns`. Este comando puede complementarse con `dtypes` que ya hemos visto para ver el tipo de datos que alberga cada columna.
+
+```{python}
+penguins.columns
+```
+<br>
+
+```{python}
+penguins.dtypes
+```
+<br>
+
+Un comando muy importante en la exploración de DataFrames es `info()`. Este método nos ofrece un resumen completo de todas las variables.
+
+```{python}
+penguins.info()
+```
+
+<br>
+
+Como puedes observar, el resumen incluye una tabla con 1) los nombres de las columnas, 2) el número de valores diferentes a NULL (NA) y 3) el tipo de dato que almacena cada columna. Antes de la tabla, `info()` muestra el tipo de objeto que es `penguins` (un DataFrame de pandas: "<class 'pandas.DataFrame'>), el número total de filas (n=344, contando desde la fila 0 a la fila 343 - recuerda que Python empieza a contar en 0) y el número de columnas (n=7).
+
+<br>
+
+### Análisis de valores faltantes
+
+Utilizar `info()` es el primer paso para explorar si nuestro DataFrame tiene valores faltantes. Los valores faltantes no son más que celdas sin datos, o lo que es lo mismo, valores perdidos que tienen algunas entidades (filas) para determinados atributos (columnas). Lidiar con los valores faltantes en un ejercicio básico en ciencia de datos, pues operar bases de datos con valores faltantes puede dar lugar a cálculos o resultados erróneos en algunas operaciones. Por ejemplo, al realizar operaciones aritméticas con las columnas, una columna con valores faltantes puede propagar ese valor al resultado. Otro ejemplo es que al realizar agrupaciones o agregaciones (que se verán más adelante) los valores faltantes pueden provocar que algunos registros queden excluidos de determinados grupos o que las estadísticas calculadas no representen correctamente la población analizada.
+
+En pandas los valores ausentes suelen representarse como `NaN` (*Not a Number*). En nuestro ejemplo anterior con `info()` ya hemos visto que algunas columnas como "sex" o "body_mass_g" tienen un recuento inferior a 344 en la columna "Non-Null Count". Lo cual ya está indicando la existencia de algunos valores faltantes en esas columnas. 
+
+Existen algunos métodos que nos permiten detectar de forma más precisa esos valores faltantes (o _missing values_, en inglés). El método `.isnull()` puede utilizarse para crear una tabla que categoriza cada celda con valores booleanos `True` o `False` según el valor sea un valor faltante o no. En contraposición, también tenemos el método `.notnull()` que funciona de forma similar pero en direccion contraria (negando `.isnul()`). Sin embargo, ninguno de estos dos métodos por si sólo nos sirve para sumarizar el número de valores faltantes por columnas. Para ello, debemos pasarle también el método `.sum()`. Observa el siguiente código:
+
+```{python}
+penguins.isnull().sum()
+```
+
+<br>
+
+El código anterior nos imprime en pantalla la suma de celdas/filas con valores faltantes para cada columna. También es posible ver los resultados para una columna en específico pasando el nombre de la columna entre corchetes:
+
+```{python}
+penguins["sex"].isnull().sum()
+```
+
+<br>
+
+Ese resultado indica que la columna sex del DataFrame penguins contiene 11 valores faltantes (la parte `np.int64` que se imprime con el resultado nos indica simplemente que 11 es un número entero de NumPy - estudiaremos NumPy más adelante).
+
+Si quisieramos simplemente saber el número total de valores faltantes en el DataFrame podemos hacer simplemente lo siguiente:
+
+```{python}
+penguins.isnull().sum().sum()
+```
+
+<br>
+
+Una vez que hemos detectado si tenemos valores faltantes y en qué columnas los tenemos, podemos empezar a pensar cómo manejarlos. Esto dependerá de la naturaleza de nuestra base de datos y nuestra variable. Debemos pensar muy bien cómo lidiar con ellos. Para esta tarea existen diversos métodos que proponen diferentes soluciones. El siguiente código describe cada uno de ellos.
+
+```{python}
+#| eval: false
+
+# 1) Elimina la fila o la columna que contenga valores faltantes.
+penguins.dropna(axis=0, how='any', subset=['sex', 'body_mass_g'])  
+# dropna() admite argumentos mediante los cuales decide si elimina la columna o fila entera o sólo los registros donde haya NaN.
+# Los argumentos de dropna() más usuales son:
+# - "axis": decide si se eliminan filas (0 o "index") o columnas (1 o "columns").
+# - "how": determina la condición de borrado. "Any" (por defecto) elimina la fila/columna si hay al menos un valor nulo. "All" elimina la fila/columna sólo si todos sus valores son nulos.
+# - "subset": limita la búsqueda a filas o columnas específicas.
+
+
+# 2) Sustituye los NaN por un valor fijo
+penguins.fillna("Unknown") 
+
+
+# 3) Rellenar con valores vecinos
+penguins.ffill() # Forward Fill - rellena utilizando el valor válido anterior.
+penguins.bfill() # Back Fill - rellena utilizando el siguiente valor válido.
+```
+
+<br>
+
+Te invito a probar cómo funcionan cada uno de estos métodos con la base de datos de `penguins`.
+
+<br>
+
+### Generar resúmenes estadísticos de variables numéricas.
+
+Seguro que a estas alturas del tema estás echando de menos algún método o función similar al `summary` de R. Análogamente, en Python tenemos `.describe`. Observa cómo funciona.
+
+```{python}
+penguins.describe() # Es importante usar los paréntesis al final ()!
+```
+
+<br>
+
+El comando `.describe()` nos devuelve el conteo, la media, la desviación estándar, el mínimo, los percentiles 25, 50 (la mediana), 75 y el máximo de todas las columnas numéricas. REcuerda que el método `.describe()` **ignora** automáticamente los valores `NaN` para todos sus cálculos estadísticos. Por eso, si te fijas el conteo (`count`) devuelve 342 valores en vez de 344.
+
+Estos son algunos de los métodos que tenemos en Python y en `pandas` para explorar un DataFrame. Solo después de realizar una exploración inicial suele ser recomendable comenzar a filtrar, agrupar o realizar análisis sobre los datos. 
+
+
+::: callout-tip
+**Flujo típico de exploración de bases de datos en Python**
+
+Cuando recibes un fichero CSV o Excel, una secuencia muy habitual es:
+
+```{python}
+#| eval: false
+
+df.head()          # primeras filas
+df.shape           # dimensiones
+df.columns         # nombres de columnas
+df.dtypes          # tipos de datos
+df.info()          # resumen general
+df.isnull().sum()  # valores faltantes por columna
+df.describe()      # estadísticos de variables numéricas
+
+```
+:::
+
+<br>
+
+
+## Operaciones con DataFrames
+
+Después de la exploración inicial de la base de datos, la librería `pandas` ofrece la posibilidad de realizar una serie de operaciones con ellos. A continuación se exponen algunas de las más comunes, incluyendo: indexación y filtrado de datos, cálculo de estadísticas básicas, interacciones entre columnas,  cálculo de cuantiles, agrupaciones (*grouping*/*groupby*),  _reshaping_ y unión de tablas.
+
+<br>
+
+### Indexación y filtrado de datos
+
+Como recordarás, la indexación permite seleccionar elementos concretos dentro de un objeto y suele realizarse utilizando corchetes (`[]`). En un DataFrame, la indexación funciona de forma similar, permitiendo acceder a filas, columnas o subconjuntos específicos de datos. En códigos anteriores ya hemos visto algún ejemplo de indexación, cuando calculábamos valores faltantes dentro de la columna de "sex" en `penguins`. veamos otro ejemplo:
+
+```{python}
+#| eval: false
+
+penguins[["species", "island"]]
+```
+
+<br>
+
+En el código anterior, utilizamos los corchetes para acceder e imprimir en pantalla las columnas `species` y `island` del DataFrame `penguins`. Observa que en este caso, hemos utilizado un corchete doble. Esto es porque si queremos seleccionar dos o más columnas de un DataFrame debemos utilizar una lista con el nombres de esas columnas. Como recordarás del punto 2.1., las listas se crean usando también corchetes (`[]`). Así, los corchetes exteriores seleccionan columnas del DataFrame (es decir, ejecutan la operación de indexación) y los corchetes interiores pasan como una lista los nombres de las columnas que queremos seleccionar. Como se indica, los corchetes solo son necesarios para filtrar dos o más columnas. Si solo quisieramos seleccionar una columna, bastaria con poner un solo par de corchetes ([]). 
+
+En muchas ocasiones, el objetivo de la indexación no es únicamente consultar datos, como ocurre en el ejemplo de código anterior. También queremos seleccionar, extraer o almacenar en nuevos objetos aquellos registros que cumplen determinadas condiciones. Este proceso se conoce como filtrado.
+
+En pandas existen tres formas fundamentales de seleccionar o filtrar información dentro de un DataFrame: 1) selección por valor exacto, 2) selección por etiquetas y 3) seleccion por posición.
+
+<br>
+
+**Selección por valor exacto**
+
+Es la forma más habitual de filtrado. Consiste en seleccionar las filas cuyos valores cumplen una condición determinada. Por ejemplo, vamos a seleccionar de la lista todos los pingüinos de la especie "Adelie" y a asignarlos a un DataFrame nuevo.
+
+```{python}
+adelie = penguins[penguins["species"] == "Adelie"]
+```
+
+<br>
+
+Los corchetes tienen dos funciones diferentes. Primero, los Corchetes interiores `penguins["species"]` seleccionan la columna "species" del DataFrame `penguins`. El resultado es una `Serie` de `pandas` con los valores de esa columna. Una `Serie` de `pandas` es lo mismo que un `vector` en R: es una secuencia lineal de elementos (homogéneos) que en este caso `pandas` reconoce como una especie de DataFrame de una sola columna (DataFrame 1D - 1 dimensión, df.shape = 1). 
+
+Segundo, los corchetes exteriores `penguins[...]` seleccionan las filas del DataFrame que cumplen la condición que aparece dentro de ellos ("species" == "Adelie").
+
+Si solo corrieramos el fragmento contenido por los corchetes exteriores, ¿qué ocurriría?
+
+```{python}
+penguins["species"] == "Adelie"
+```
+
+<br>
+
+La expresión anterior compara cada valor de la columna species con el texto "Adelie" y devuelve una Serie de valores booleanos (True o False). Por tanto, los corchetes exteriores utilizan esa Serie booleana para filtrar el DataFrame y conservar únicamente las filas en las que el valor de species es "Adelie" (True).
+
+<br>
+
+**Selección por valor etiquetas**
+
+La selección por etiquetas simplemente utiliza los nombres o etiquetas de las filas y columans para acceder a los datos. Ello requiere utilizar simpre el método `.loc[]` utilizando sus etiquetas o nombres. Es importante destacar que las etiquetas hacen referencia a las "etiquetas del índice", esto es, el ínide. Por defecto, `pandas` asigna índices numéricos consecutivos (0, 1, 2...), pero también podemos utilizar otros códigos como índice.
+
+```{python}
+penguins.loc[0]
+```
+
+<br>
+
+El código anterior, devuelve los valores del pingúino que ocupa la primera fila. Se trata de una serie de `pandas` con los valores de todas las columnas de esa fila.
+
+El método `.loc[]` también nos permite seleccionar una columna por su nombre.
+
+```{python}
+penguins.loc[:, "species"]
+```
+
+<br>
+
+La sintaxis anterior es lo mismo que correr `penguins["species"]`. Los dos puntos significa que queremos seleccionar todas las filas de la columna cuyo nombre especificamos seguidamente. También podemos reemplazar los dos puntos (:) para acceder a una celda concreta de esa columna.
+
+
+```{python}
+penguins.loc[0, "species"] # el valor del primer pingüino en la columna "species"
+```
+
+<br>
+
+La sintáxis teórica del código anterior seria `[filas, columnas]`. El primer valor (0) refiere a la fila con la etiqueta 0, y el segundo valor (0) refiere a la columna con la etiqueta "species".
+
+<br>
+
+**Selección por posición**
+
+La selección por posición busca los valores que ocupan las posiciones específicas dentro de una fila o una columna. Para esto se requiere utilizar el método `.iloc[]`. Este método es similar a la indexación tradicional de listas y cadenas de texto en Python. ASí, el siguiente código accede al valor de la celda en la primera fila (0) y la segunda columna (1):
+
+```{python}
+penguins.iloc[0, 1]
+```
+
+<br>
+
+También podemos extraer bloques de celdas usando intervalos definidos por el simbolo de dos puntos (:).
+
+```{python}
+penguins.iloc[0:2, 0:2]
+```
+
+<br>
+
+El código anterior extrae los valores de las filas 0 y 1 y las columnas 0 y 1 (la segunda no se incluye, recuerda que los intervalos en Python siguen un patrón similar a: `[...)`, primer intervalo cerrado, se incluye, segundo intervalo abierto, no se incluye).
+
+<br>
+
+::: callout-tip
+**Filtrado por etiquetas vs filtrado por posición**
+
+Recuerda que `.loc[]` busca nombres (etiquetas) y que `.iloc[]` busca posiciones.
+
+¡Ojo! Aunque parezcan lo mismo, `.loc[]` e `.iloc[]` son diferentes. `.loc[]` utiliza las etiquetas del índice, no necesariamente la posición de las filas (que es lo que usa `.loc[]`) que pueden ser diferenes aunque muchas veces coincidan.
+
+En pandas, el índice de un DataFrame empieza en 0 por defecto, pero podemos modificarlo con el método `.set_index()` y personalizarlo para hacerlo más significativo para nosotros. Por ejemplo sustituir los índices de 0 a n en una tabla con las secciones censales de Madrid para usar como índice los propios códigos ID o CUSEC de las secciones censales, que son valores únicos también.
+
+:::
+
+<br>
+
+### Cálculo de estadísticas básicas
+
+Tomando como ejemplo una columna específica del DataFrame `penguins`, por ejemplo `col = penguins["body_mass_g"]`, podemos calcular varias estadísticas básicas sobre toda la columna en su conjunto. La siguiente figura ofrece algunos ejemplos de código usando esa columna asignada a un objeto `col`.
+
+![Resumen de estadísticas básicas con pandas.](images/fig_02_013.png){#fig-02_013 fig-cap="Resumen de estadísticas básicas con pandas." fig-align="center" width="70%"} <br>
+
+### Interacciones entre columnas
+
+Podemos crear nuevas columnas a partir de los valores de columnas existentes. Por ejemplo, calculemos el ratio entre la longitud de la aleta de los pingüinos y su masa corporal, mostrando el resultado en una nueva columna (Flipper_per_kg) en nuestro DataFrame:
+
+```{python}
+penguins['flipper_per_kg'] = penguins['flipper_length_mm'] / (penguins['body_mass_g'] / 1000)
+print(penguins[['species', 'flipper_length_mm', 'body_mass_g', 'flipper_per_kg']].head())
+```
+
+<br>
+
+Así, el código anterior utiliza los valores de las columnas `flipper_length_mm` y `body_mass_g`, los divide (/), para calcular una nueva columna `fliper_per_kg`. El `print` imprime varias columnas para evaluar el resultado de la operación.
+
+
+### Cálculo de cuantiles
+
+Una de las operaciones más frecuentes en ciencia de datos suele ser el cálculo de cuantiles. Los cuantiles son medidas estadísticas que permiten dividir un conjunto de datos ordenados en partes iguales. Se utilizan para conocer la posición relativa de un valor dentro de una distribución y son muy frecuentes en análisis exploratorio de datos, estudios socioeconómicos, epidemiología o geografía.
+
+Por ejemplo, si calculamos el cuantil 0.25 (primer cuartil), obtenemos el valor por debajo del cual se encuentra aproximadamente el 25% de las observaciones. Según el número de partes iguales o clases en las que se divide la distribución podemos hablar de terciles (3), cuartiles (4), quintiles (5) o deciles (10). La siguiente figura ilustra el proceso del cálulo de cuantiles.
+
+![Cálculo de cuantiles.](images/fig_02_014.jpg){#fig-02_014 fig-cap="Cálculo de cuantiles." fig-align="center" width="50%"} <br>
+
+En `pandas` contamos con dos funciones para el cálculo de cuantiles. Por un lado, la función `quantile()` nos ofrece el valor exacto, correspondiente al cuantil que especifiquemos. Por ejemplo:
+
+```{python}
+penguins["flipper_length_mm"].quantile(0.25)
+```
+
+<br>
+
+Devuelve el valor exacto que ocupa el cuantil 25% en la columna "flipper_length_mm" del DataFrame `penguins`. Para pasar varios cuantiles por `quantile()` debemos usar una lista:
+
+```{python}
+penguins["flipper_length_mm"].quantile([0.3, 0.6]) # Cuantil 30% y cuantil 60%
+```
+
+
+Por otro lado, si queremos clasificar las observaciones en grupos que contengan aproximadamente el mismo número de casos debemos usar la función `qcut()`. Esta función va siempre acompañada de un argumento `q` que sirve para indicar el número de clases (cuantiles) en las que queremos dividir nuestros datos.
+
+```{python}
+import pandas as pd
+
+penguins['weight_category'] = pd.qcut(penguins['body_mass_g'], q=3, labels=['Bajo', 'Medio', 'Alto'])
+print(penguins[['species', 'body_mass_g', 'weight_category']].head(10))
+```
+
+<br>
+
+Observa como, además, el argumento `labels` sirve para pasar una lista con el nombre o las etiquetas de los cuantiles (terciles en este caso). En este caso, la nueva columna creada "weight_category" contiene las categorías en formato nominal. Fijate como `.qcut()` a diferencia de `.quantile()` es una función que se llama automáticamente sobre `pandas` (pd) y no sobre el objeto.
+
+<br>
+
+
+### Agrupaciones (*grouping* o _groupby_)
+
+Las operaciones de agrupación son una de las herramientas más potentes de pandas y constituyen la base de gran parte del análisis de datos. Su objetivo es dividir un conjunto de datos en grupos según una o varias variables y calcular estadísticas para cada grupo de forma independiente.
+
+Por ejemplo, imaginemos una base de datos de población municipal en España organizada en 3 columnas: 1) nombre del municipio, 2) nombre de la Comunidad Autónoma y 3) Población total. Aunque podríamos calcular la población media de todos los municipios (total de España), en muchas ocasiones resulta más interesante conocer la población media de los municipios de cada comunidad autónoma, sobre todo si nuestro objetivo es realizar comparativas a nivel regional. Para ello necesitamos agrupar los registros según la comunidad autónoma a la que pertenecen antes de realizar los cálculos sobre cada grupo.
+
+En pandas, este proceso se realiza mediante el método `groupby()`, que sigue la estrategia conocida como "split-apply-combine". En *split* (dividir), los datos se dividen en grupos según una variable. En *apply* (aplicar), se realiza una operación estadística sobre cada grupo. En *combine* (combinar), los resultados se reúnen en una nueva tabla.
+
+Veamos un ejemplo:
+
+```{python}
+# Media del peso por especie
+mean_mass = penguins.groupby('species')['body_mass_g'].mean()
+print(mean_mass)
+```
+
+<br>
+
+En este ejemplo, `pandas` agrupa todas las filas con el mismo valor en la columna species" y calcula la media de masa corporal para cada especie de pingüino (grupo). Observa como `groupby()` se aplica usando notacion en punto sobre el nombre del DataFrame al que queremos aplicar la agrupación. Dentro del paréntesis asociado al método `groupby()` se especifica la columna "clave" ("key") sobre la cual se van a agrupar los valores ("species"). Seguidamente al paréntesis, utilizamos corchetes para indicar la columna que contiene los datos que queremos agregar ("body_mass_g"). Finalmente, después de los corchetes se indica, usando notación en punto de nuevo, la operación estadística que queremos realizar.
+
+La siguiente figura ejemplifica a nivel teórico un proceso de agrupación de una base de datos tabular (DataFrame).
+
+![Ilustrtación de una agrupación sobre una base de datos tabular (split-apply-combine).](images/fig_02_015.png){#fig-02_015 fig-cap="Ilustrtación de una agrupación sobre una base de datos tabular (split-apply-combine)." fig-align="center" width="50%"} <br>
+
+::: callout-tip
+**Groupby() de Python/Pandas vs Group_by de R/dplr**
+
+Tanto `groupby()` en pandas como `group_by()` en dplyr siguen la filosofía "split-apply-combine": primero dividen los datos en grupos, después aplican una operación sobre cada grupo y, finalmente, combinan los resultados obtenidos.
+
+Si te fijas en el ejemplo anterior, el método `groupby()` encadena diferentes operaciones mediante la notación en punto (.) y los corchetes ([]) para seleccionar las variables sobre las que se desea realizar el cálculo. Posteriormente, se aplican funciones como sum(), mean() o count() para obtener estadísticas resumidas de cada grupo.
+
+Este enfoque es muy similar al utilizado por `group_by()` en el paquete dplyr de R. Sin embargo, en R es habitual combinar esta función con los operadores `pipe` (%>% o |>), que permiten encadenar de forma más explícita las operaciones que se desean realizar sobre cada grupo, como summarise(), mutate() o filter().
+
+Por ejemplo, la siguiente instrucción en R reproduce el mismo resultado que el código anterior en Python:
+
+```{r}
+#| eval: false
+
+mean_mass <- penguins %>%
+  group_by(species) %>%
+  summarise(mean_mass = mean(body_mass_g))
+```
+
+¿Cuál de los dos lenguajes te parece que tiene una sintaxis más económica e intuitiva?
+
+:::
+
+<br>
+
+También es posible utilizar más de una variable de agrupación:
+
+```{python}
+# Media de varias variables agrupadas por especie y sexo
+stats = penguins.groupby(['species', 'sex'])[['body_mass_g', 'flipper_length_mm']].mean()
+print(stats)
+```
+
+<br>
+
+
+### Reestructuracion de datos (*Reshaping*) 
+
+La reestructuración de datos (*reshaping*) consiste en modificar la organización de filas y columnas de un DataFrame sin alterar la información que contiene. Esta operación resulta muy útil cuando los datos no tienen el formato adecuado para realizar determinados análisis estadísticos, agrupaciones o para hacer gráficos.
+
+Existen dos estructuras fundamentales para organizar los datos:
+
+- **Formato ancho** (wide): una misma variable aparece distribuida en varias columnas.
+
+- **Formato largo** (long): los valores de una variable se almacenan en una única columna y otra columna adicional identifica la categoría a la que pertenecen.
+
+Los siguientes códigos, ejemplifican la creación de un DataFrame en formato ancho y el mismo en formato largo:
+
+```{python}
+# DataFrame en formato ancho (wide)
+
+wide = pd.DataFrame({
+    'Municipio': ['Madrid', 'Alcalá'],
+    'Poblacion_2022': [3300000, 195000],
+    'Poblacion_2023': [3320000, 197000],
+    'Poblacion_2024': [3350000, 198000]
+})
+
+print(wide)
+```
+
+<br>
+
+En este caso, cada año ocupa una columna diferente.
+
+```{python}
+#  DataFrame en formato largo (long)
+
+long = wide.melt(
+    id_vars='Municipio',
+    var_name='Año',
+    value_name='Poblacion'
+)
+
+print(long)
+```
+
+<br>
+
+Ahora la información de los años se encuentra agrupada en una única columna denominada Año y los valores en una única columna denominada Población.
+
+La transformación a datos tipo largo suele ser imprescindible para realizar determinados gráficos, análisis temporales o procedimientos estadísticos. De hecho, muchas librerías de visualización como `Seaborn` en Python o `ggplot2` en R funcionan de forma más eficiente cuando los datos están organizados en formato largo.
+
+Las operaciones de *reshaping* consisten, por tanto, en convertir un DataFrame de un formato a otro. En pandas, las operaciones de reshaping más habituales son:
+
+- `melt()`: transforma datos de formato ancho a formato largo.
+
+- `pivot()`: transforma datos de formato largo a formato ancho.
+
+La siguiente figura ilustra de cómo funciona cada una de estas operaciones, ofreciendo un ejemplo de la estructura sintáctica básica de cada una de ellas en Python.
+
+![Operaciones de *reshaping* más comunes en Python.](images/fig_02_016.png){#fig-02_016 fig-cap="Operaciones de *reshaping* más comunes en Python." fig-align="center" width="120%"} <br>
+
+<br>
+
+La sintáxis básica del método `pivot()` utiliza esencialmente tres parámetros principales:
+
+- **index**: Variable que define las filas del nuevo DataFrame.
+
+- **columns**: Variable cuyos valores se convertirán en nuevas columnas.
+
+- **values**: Variable cuyos valores rellenarán las celdas.
+
+Este sería el código para pasar nuestro DataFrame `long`antes definido al DataFrame `wide`.
+
+```{python}
+#| eval: false
+
+wide = long.pivot(
+    index='Municipio',
+    columns='Año',
+    values='Poblacion'
+)
+```
+
+<br>
+
+En cambio, la sintáxis básica del método `metl()` incluye los siguientes parámetros;
+
+- **id_vars**: Columnas que se mantienen sin cambios.
+
+- **value_vars**: Columnas que se convierten en filas.
+
+- **var_name**: Nombre de la nueva columna que almacenará las antiguas variables (si procede).
+
+- **value_name**: Nombre de la nueva columna que almacenará los valores (si procede).
+
+Este sería el código para pasar nuestro DataFrame `wide`antes definido al DataFrame `long`.
+
+```{python}
+#| eval: false
+
+long = wide.melt(
+    id_vars='Municipio',
+    var_name='Año',
+    value_name='Poblacion'
+)
+```
+
+<br>
+
+::: callout-tip
+**Entendiendo `melt()`: Conservar, derretir, nombrar**
+
+El nombre melt ("derretir") ayuda a entender la operación: varias columnas se "funden" en una sola columna de categorías y otra de valores. Esta es exactamente la misma lógica que pivot_longer() y pivot_wider() del paquete tidyr en R.
+:::
+
+<br>
+
+A continuación, veamos ejemplos de *reshaping* aplicado a nuestro DataFrame `penguins`.
+
+```{python}
+# Melt: transformar de wide a long
+melted = pd.melt(penguins, id_vars=['species', 'island'], value_vars=['bill_length_mm', 'bill_depth_mm'])
+print(melted.head())
+
+```
+
+<br>
+
+Este ejemplo utiliza melt() para transformar el DataFrame de formato ancho a formato largo. Las columnas definidas en `id_vars` se mantienen sin cambios, mientras que las columns en `value_vars` se "derriten".
+
+Además de transformar un DataFrame de formato largo a formato ancho, `pivot_table()` permite agrupar los datos y calcular estadísticas resumen durante el proceso de reestructuración. Por ello, puede considerarse una combinación de las operaciones de agrupación (`groupby()`) y reestructuración (`pivot()`). Observa el siguiente ejemplo:
+
+```{python}
+# Pivot (wider): promedio de masa corporal por especie y sexo
+pivoted = penguins.pivot_table(values='body_mass_g', index='species', columns='sex', aggfunc='mean')
+print(pivoted)
+```
+
+<br>
+
+En el ejemplo anterior: 
+
+- values='body_mass_g' indica la variable sobre la que se realizará el cálculo.
+
+- index='species' define las filas de la tabla resultante.
+
+- columns='sex' define las columnas de la tabla resultante.
+
+- aggfunc='mean' especifica la función de agregación que se aplicará a cada grupo, en este caso la media.
+
+Conceptualmente, pandas agrupa todas las observaciones que comparten la misma combinación de especie y sexo, calcula la masa corporal media de cada grupo y reorganiza el resultado en formato ancho.
+
+El resultado es una tabla donde cada fila representa una especie de pingüino, cada columna representa un sexo y cada celda contiene la masa corporal media (body_mass_g) para dicha combinación de especie y sexo.
+
+De hecho, esta operación es equivalente a realizar primero una agrupación:
+
+```{python}
+penguins.groupby(['species', 'sex'])['body_mass_g'].mean()
+```
+
+<br>
+
+Y posteriormente reorganizar el resultado mediante un `pivot()`. Sin embargo, `pivot_table()` realiza todo el proceso en una única instrucción, siendo una de las herramientas más utilizadas para construir tablas resumen y tablas de contingencia en `pandas`.
+
+<br>
+
+### Unión de DataFrames
+
+Por último, para terminar este tema, vamos a ver cómo podemos unir dos tablas en con `pandas`. Esencialmente existen dos métodos para realizar esta tarea: `concat()`y `merge()`.
+
+<br>
+
+#### Concatenación de tablas
+
+El método `concat()` Es el equivalente a "apilar" tablas unas encima de otras o colocarlas lado a lado. Es decir, concatenar. La sintáxis básica es la siguiente:
+
+```{python}
+#| eval: false
+
+pd.concat([df1, df2], axis=0)
+```
+
+<br>
+
+donde `axis=0` une dos DataFrames df1 y df2 por filas (uno debajo de otro) y `axis=1` los une por columnas (uno al lado de otro).
+
+Veamos un ejemplo sencillo. Supongamos que tenemos los siguientes DataFrames:
+
+```{python}
+import pandas as pd
+
+df1 = pd.DataFrame({
+    'Nombre': ['Ana', 'Luis'],
+    'Edad': [23, 30]
+})
+print(df1)
+
+df2 = pd.DataFrame({
+    'Nombre': ['Marta', 'Pedro'],
+    'Edad': [28, 35]
+})
+print(df2)
+```
+
+<br>
+
+Son dos DataFrames con información de nombre y edad de un conjunto de personas. El siguiente código representa un modelo de cómo concatenar ambos DataFrames por filas:
+
+```{python}
+df = pd.concat([df1, df2])
+
+print(df)
+```
+<br>
+
+Observa un detalles importante: los índices se han creado automáticamente y se repiten entre las observaciones provenientes de los DataFrames df1 y df2. Recuerda que en la sección de indexación y filtrado de datos distinguíamos entre la selección por etiquetas y la selección por posición y decíamos que las etiquetas se refieren a las "etiquetas del índice" y que podían variar de la posición de las filas. Este es un claro ejemplo de esos casos en los que las etiquetas y la posición no coincide. Para solucionar este problema podemos emplear el argumento `ignore_index = True`.
+
+```{python}
+df = pd.concat([df1, df2], ignore_index=True)
+print(df)
+```
+
+<br>
+
+#### El método ´merge()´
+
+El método ´merge()´ permite unir dos o más DataFrames que comparten una variable o campo en común. A diferencia de `concat()`, donde las tablas suelen tener la misma estructura (mismas columnas o índices), `merge()` se utiliza para relacionar información procedente de distintas tablas mediante una clave compartida.
+
+Esta operación es equivalente a los `JOIN` de las bases de datos relacionales y constituye una de las herramientas más importantes para integrar conjuntos de datos.
+
+Supongamos que disponemos de dos tablas:
+
+```{python}
+import pandas as pd
+
+municipios = pd.DataFrame({
+    'ID': [1, 2, 3],
+    'Municipio': ['Madrid', 'Alcalá', 'Parla']
+})
+
+poblacion = pd.DataFrame({
+    'ID': [1, 2, 3],
+    'Poblacion': [3300000, 195000, 135000]
+})
+```
+
+<br>
+
+La variable "ID" aparece en ambas tablas y permite relacionarlas.
+
+```{python}
+df = pd.merge(municipios, poblacion, on='ID')
+
+print(df)
+```
+
+<br>
+
+Observa que el argumento `on` se utiliza para pasar el nombre de la variable común en ambas tablas. Si fuera el caso de que las variables reciben nombres diferentes entre las dos tablas, podemos utilizar los argumentos `right_on` y `left_on` para indicar el nombre de la variable en la tabla de la derecha y de la izquierda, respectivamente.
+
+```{python}
+#| eval: false
+
+df = pd.merge(
+    municipios,
+    poblacion,
+    left_on='codigo_mun',
+    right_on='ID'
+)
+```
+
+<br>
+
+El método `merge()` admite el argumento “how” que especifica el tipo de unión que queremos:
+
+| Tipo de unión | `how` | Registros conservados |
+|---------------|--------|----------------------|
+| Inner Join | `"inner"` | Solo las filas con coincidencias en ambas tablas |
+| Left Join | `"left"` | Todas las filas de la tabla izquierda |
+| Right Join | `"right"` | Todas las filas de la tabla derecha |
+| Outer Join | `"outer"` | Todas las filas de ambas tablas |
+
+<br>
+
+Aquí un ejemplo de cómo sería la sintaxis.
+
+```{python}
+#| eval: false
+
+inner = pd.merge(
+    municipios,
+    poblacion,
+    on='ID',
+    how='inner'
+)
+```
+
+<br>
+
+Hasta aquí hemos realizado un recorrido por los principales conceptos relacionados con los DataFrames: qué son, cómo se crean y cargan, cómo explorar su contenido y algunas de las operaciones más habituales que podemos realizar con ellos, como la selección y filtrado de datos, las agrupaciones, la reestructuración de tablas o la combinación de múltiples conjuntos de datos.
+
+El trabajo con DataFrames constituye una de las bases de la ciencia de datos moderna y de las Tecnologías de la Información Geográfica (TIG). Gran parte de los procesos de análisis, limpieza, transformación y visualización de datos se apoyan en este tipo de estructuras, por lo que dominar su manejo resulta fundamental para desarrollar flujos de trabajo eficientes y reproducibles.
+
+No obstante, las herramientas y operaciones disponibles en pandas son mucho más amplias que las presentadas en este tema. El objetivo de esta sección ha sido proporcionar una base sólida sobre la que comenzar a trabajar con datos tabulares en Python. A medida que avances en la asignatura, irás descubriendo nuevas funcionalidades y aplicaciones de estas estructuras en contextos cada vez más complejos.
+
+Si deseas profundizar en el manejo de DataFrames o simplemente repasar los conceptos vistos, te recomiendo consultar el tutorial oficial [10 Minutes to pandas](https://pandas.pydata.org/docs/user_guide/10min.html), una excelente introducción práctica a las principales funcionalidades de esta librería.
+
+<br>
+
+::: callout-caution
+Avanza hacia el ejercicio **Análisis demográfico y social de los barrios de Madrid**. Este ejercicio constituye un tutorial guiado en el que trabajarás con DataFrames y verás un caso real de aplicación de muchas de las operaciones vistas en estos apuntes de forma teórica.
+:::
+
+<br>
+
+
+

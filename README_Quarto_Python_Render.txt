@@ -35,3 +35,15 @@ jupyter: python3
     </td>
   </tr>
 </table>
+
+
+U otra manera:
++-----------------------------------------------------------+-----------------------------:+
+| \*\*Fundamentos de Programación TIG\*\*\                  | ![](images/UAH-cabecera.png) |
+| Máster en Tecnologías de la Información Geográfica (TIG)\ |                              |
+| Universidad de Alcalá                                     |                              |
++-----------------------------------------------------------+------------------------------+
+
+
+A veces es necesario instalar pandas y seaborn en R reticulate:
+reticulate::py_require(c("pandas", "seaborn"))
